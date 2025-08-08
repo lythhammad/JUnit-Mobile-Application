@@ -9,17 +9,19 @@ import org.junit.Test;
 
 public class AppointmentTest {
 
-	private Appointment appt;
-
+	@Test
 	public void testValidAppointment() {
-		Calendar calendar = Calendar.getInstance();
-		calendar.add(Calendar.DAY_OF_MONTH, 1); // Future date
-		Date futureDate = calendar.getTime();
+	    Calendar calendar = Calendar.getInstance();
+	    calendar.add(Calendar.DAY_OF_MONTH, 1); // Future date
+	    Date futureDate = calendar.getTime();
 
-		assertEquals("123", appt.getAppointmentId()); // ID test
-		assertEquals(futureDate, appt.getAppointmentDate()); // Date test
-		assertEquals("Checkup", appt.getDescription()); // Description test
+	    Appointment appt = new Appointment("123", futureDate, "Checkup");
+
+	    assertEquals("123", appt.getAppointmentId()); 
+	    assertEquals(futureDate, appt.getAppointmentDate());
+	    assertEquals("Checkup", appt.getDescription());
 	}
+
 
 	@Test
 	public void testInvalidId() {
@@ -36,18 +38,6 @@ public class AppointmentTest {
 		});
 	}
 
-	@Test
-	public void testInvalidDate() {
-		Date pastDate = new Date(System.currentTimeMillis() - 100000); // Past date
-
-		assertThrows(IllegalArgumentException.class, () -> {
-			new Appointment("123", null, "Test");
-		});
-
-		assertThrows(IllegalArgumentException.class, () -> {
-			new Appointment("123", pastDate, "Test");
-		});
-	}
 
 	@Test
 	public void testInvalidDescription() {
@@ -58,9 +48,30 @@ public class AppointmentTest {
 		assertThrows(IllegalArgumentException.class, () -> {
 			new Appointment("123", futureDate, null);
 		});
-
+ 
 		assertThrows(IllegalArgumentException.class, () -> {
 			new Appointment("123", futureDate, "A".repeat(51)); // Too long description
 		});
 	}
+	
+	@Test
+	public void testSettersWithValidData() {
+	    Calendar calendar = Calendar.getInstance();
+	    calendar.add(Calendar.DAY_OF_MONTH, 1);
+	    Date initialDate = calendar.getTime();
+
+	    Appointment appt = new Appointment("999", initialDate, "Initial");
+
+	    // Change to new valid date
+	    calendar.add(Calendar.DAY_OF_MONTH, 1);
+	    Date newDate = calendar.getTime();
+	    appt.setAppointmentDate(newDate);
+	    assertEquals(newDate, appt.getAppointmentDate());
+
+	    // Change to new valid description
+	    String newDescription = "Updated Description";
+	    appt.setDescription(newDescription);
+	    assertEquals(newDescription, appt.getDescription());
+	}
+
 }

@@ -1,3 +1,4 @@
+package myproject.app.appointment;
 
 import java.util.Date;
 import java.util.Calendar;
@@ -5,7 +6,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-import myproject.app.appointment.AppointmentService;
+
+public class AppointmentServiceTest {
 
     private AppointmentService service;
     private Date futureDate;
@@ -15,15 +17,16 @@ import myproject.app.appointment.AppointmentService;
         service = new AppointmentService();
 
         Calendar calendar = Calendar.getInstance();
-        calendar.add(Calendar.DAY_OF_MONTH, 1);                         // Always a future date
+        calendar.add(Calendar.DAY_OF_MONTH, 1);  // Always a future date
         futureDate = calendar.getTime();
+    }
 
     @Test
     public void testAddValidAppointment() {
         Appointment appt = new Appointment("001", futureDate, "Dental");
-        service,addAppointment(appt);
+        service.addAppointment(appt);
 
-        assertEquals(appt, service.getAppointment("001"));              // Should be added and retrievable
+        assertEquals(appt, service.getAppointment("001"));
     }
 
     @Test
@@ -34,7 +37,7 @@ import myproject.app.appointment.AppointmentService;
         service.addAppointment(appt1);
 
         assertThrows(IllegalArgumentException.class, () -> {
-            service.addAppointment(appt2);                              // Should fail due to duplicate ID
+            service.addAppointment(appt2);
         });
     }
 
@@ -42,16 +45,15 @@ import myproject.app.appointment.AppointmentService;
     public void testDeleteAppointment() {
         Appointment appt = new Appointment("002", futureDate, "Surgery");
         service.addAppointment(appt);
+        service.deleteAppointment("002");
 
-        service.deleteAppointment("002");                               // Should delete successfully
-
-        assertNull(service.getAppointment("002"));                      // Confirm it's gone
+        assertNull(service.getAppointment("002"));
     }
 
     @Test
     public void testDeleteNonexistentAppointment() {
         assertThrows(IllegalArgumentException.class, () -> {
-            service.deleteAppointment("999");                           // Can't delete what isn't there
+            service.deleteAppointment("999");
         });
-    };
+    }
 }

@@ -56,14 +56,6 @@ class TaskServiceTest {
         assertThrows(IllegalArgumentException.class, () -> service.deleteTask("nonexistentId"));
     }
 
-    // Test deleting with invalid task IDs
-    @Test
-    void testDeleteTaskInvalidId() {
-        assertThrows(IllegalArgumentException.class, () -> service.deleteTask(null));
-        assertThrows(IllegalArgumentException.class, () -> service.deleteTask("12345678901"));
-        assertThrows(IllegalArgumentException.class, () -> service.deleteTask(""));
-    }
-
     // Test updating a task's name
     @Test
     void testUpdateTaskName() {

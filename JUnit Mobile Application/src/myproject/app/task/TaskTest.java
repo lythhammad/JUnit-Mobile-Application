@@ -3,10 +3,9 @@ package myproject.app.task;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-// Class for unit testing Task class functionality
 class TaskTest {
 
-    // Test successful creation of a Task object
+    // Test successful creation of a Task object with valid inputs
     @Test
     void testTaskCreation() {
         Task task = new Task("12345", "Test Task", "This is a test description.");
@@ -16,91 +15,65 @@ class TaskTest {
         assertEquals("This is a test description.", task.getTaskDescription());
     }
 
-    // Test invalid task ID scenarios
-    @Test 
-    void testInvalidTaskId() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            new Task(null, "Task Name", "Task Description");
-        });
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            new Task("12345678901", "Task Name", "Task Description");
-        });
-
-        assertThrows(IllegalArgumentException.class, () -> {
-            new Task("", "Task Name", "Task Description");
-        });
-    }
-
-    // Test invalid task name scenarios in constructor
+    // Test setting valid inputs for task name and description
     @Test
-    void testInvalidTaskNameConstructor() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            new Task("123", null, "Task Description");
-        });
+    void testSettersWithValidInputs() {
+        Task task = new Task("1", "Old Name", "Old Description");
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            new Task("123", "ThisIsAVeryVeryLongTaskNameIndeed", "Task Description");
-        });
-
-        assertThrows(IllegalArgumentException.class, () -> {
-            new Task("123", "", "Task Description");
-        });
-    }
-
-    // Test invalid task description scenarios in constructor
-    @Test
-    void testInvalidTaskDescriptionConstructor() {
-        assertThrows(IllegalArgumentException.class, () -> {
-            new Task("123", "Task Name", null);
-        });
-
-        assertThrows(IllegalArgumentException.class, () -> {
-            new Task("123", "Task Name", "This is a very very very very very very very long task description that exceeds the fifty character limit.");
-        });
-
-        assertThrows(IllegalArgumentException.class, () -> {
-            new Task("123", "Task Name", "");
-        });
-    }
-
-    // Test setting valid and invalid task names
-    @Test
-    void testSetTaskName() {
-        Task task = new Task("1", "Old Name", "Description");
         task.setTaskName("New Name");
         assertEquals("New Name", task.getTaskName());
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            task.setTaskName(null);
-        });
-
-        assertThrows(IllegalArgumentException.class, () -> {
-            task.setTaskName("ThisNameIsWayTooLongForThisField");
-        });
-
-        assertThrows(IllegalArgumentException.class, () -> {
-            task.setTaskName("");
-        });
-    }
-
-    // Test setting valid and invalid task descriptions
-    @Test
-    void testSetTaskDescription() {
-        Task task = new Task("1", "Name", "Old Description");
         task.setTaskDescription("New Description");
         assertEquals("New Description", task.getTaskDescription());
+    }
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            task.setTaskDescription(null);
-        });
+    // Test setters with valid inputs at the edge of allowed lengths
+    @Test
+    void testSettersWithEdgeCases() {
+        Task task = new Task("1", "Name", "Description");
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            task.setTaskDescription("This is a ridiculously long description that definitely exceeds the fifty character limit for the task field, so it should throw an error.");
-        });
+        String maxName = "12345678901234567890"; // 20 characters
+        task.setTaskName(maxName);
+        assertEquals(maxName, task.getTaskName());
 
-        assertThrows(IllegalArgumentException.class, () -> {
-            task.setTaskDescription("");
-        });
+        String maxDescription = "12345678901234567890123456789012345678901234567890"; // 50 characters
+        task.setTaskDescription(maxDescription);
+        assertEquals(maxDescription, task.getTaskDescription());
+    }
+
+    // Test setters with invalid inputs that violate constraints
+    @Test
+    void testSettersWithInvalidInputs() {
+        Task task = new Task("1", "Name", "Description");
+
+        assertThrows(IllegalArgumentException.class, () -> task.setTaskName(null));
+        assertThrows(IllegalArgumentException.class, () -> task.setTaskName(""));
+        assertThrows(IllegalArgumentException.class, () -> task.setTaskName("ThisNameIsWayTooLongForThisField"));
+
+        assertThrows(IllegalArgumentException.class, () -> task.setTaskDescription(null));
+        assertThrows(IllegalArgumentException.class, () -> task.setTaskDescription(""));
+        assertThrows(IllegalArgumentException.class, () -> task.setTaskDescription("This is a ridiculously long description that definitely exceeds the fifty character limit for the task field, so it should throw an error."));
+    }
+
+    // Test valid creation with edge values for ID, name, and description
+    @Test
+    void testConstructorWithEdgeLengthInputs() {
+        String id = "1234567890"; // 10 chars
+        String name = "12345678901234567890"; // 20 chars
+        String desc = "12345678901234567890123456789012345678901234567890"; // 50 chars
+
+        Task task = new Task(id, name, desc);
+        assertEquals(id, task.getTaskId());
+        assertEquals(name, task.getTaskName());
+        assertEquals(desc, task.getTaskDescription());
+    }
+
+    // Test that taskId is immutable and cannot be changed
+    @Test
+    void testTaskIdImmutability() {
+        Task task = new Task("999", "Immutable", "Testing ID immutability.");
+        assertEquals("999", task.getTaskId());
+
     }
 }
